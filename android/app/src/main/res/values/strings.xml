@@ -1,5 +1,12 @@
 <resources>
     <string name="app_name">SpamGuard</string>
     <string name="home_title">SpamGuard</string>
-    <string name="home_message">Les analyses enregistrées apparaîtront dans votre historique.</string>
+    <string name="analysis_prompt">Vérifiez un SMS</string>
+    <string name="message_hint">Texte du message</string>
+    <string name="analyze_button">Analyser le message</string>
+    <string name="analysis_loading">Analyse en cours…</string>
+    <string name="analysis_error">%1$s</string>
+    <string name="result_spam">Message suspect (spam)</string>
+    <string name="result_ham">Message probablement légitime</string>
+    <string name="result_probability">Probabilité de spam : %1$.1f%%</string>
 </resources>
