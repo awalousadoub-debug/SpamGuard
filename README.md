@@ -109,3 +109,11 @@ python -m unittest discover -s tests -v
 
 Le corpus d'entraînement contient des SMS anglais. Les résultats peuvent donc
 être moins fiables pour des messages en français.
+
+## Android — Historique
+
+L'écran `HistoriqueActivity` affiche les 50 dernières analyses, enregistrées
+localement avec `HistoriqueStore`. Après une réponse de l'API, l'application
+peut ajouter une entrée avec
+`HistoriqueStore.ajouter(context, texte, reponse.spam, reponse.probabilite_spam)`.
+Les messages sont conservés dans les préférences privées de l'application.

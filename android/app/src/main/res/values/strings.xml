@@ -9,4 +9,14 @@
     <string name="result_spam">Message suspect (spam)</string>
     <string name="result_ham">Message probablement légitime</string>
     <string name="result_probability">Probabilité de spam : %1$.1f%%</string>
+    <string name="open_history">Consulter l’historique</string>
+    <string name="history_title">Historique</string>
+    <string name="history_empty">Aucune analyse enregistrée pour le moment.</string>
+    <string name="clear_history">Effacer l’historique</string>
+    <string name="clear_history_confirmation">Effacer toutes les analyses enregistrées ?</string>
+    <string name="cancel">Annuler</string>
+    <string name="clear">Effacer</string>
+    <string name="spam_result">Arnaque probable</string>
+    <string name="ham_result">Message normal</string>
+    <string name="spam_probability">Probabilité de spam : %1$.1f%%</string>
 </resources>
