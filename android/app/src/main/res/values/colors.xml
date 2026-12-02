@@ -1,0 +1,4 @@
+<resources>
+    <color name="spam">#B3261E</color>
+    <color name="ham">#146C43</color>
+</resources>
