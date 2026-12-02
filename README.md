@@ -1,3 +1,6 @@
+#MEMBRES DU GROUPE
+AWALOU SADOU ITT3-RC
+FOWA NJAMI MICHELLE ROSEE ITT3-IR
 # SpamGuard
 
 Détecteur de SMS frauduleux réalisé dans le cadre du TP de développement des
