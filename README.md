@@ -4,6 +4,22 @@ Détecteur de SMS frauduleux réalisé dans le cadre du TP de développement des
 services et applications mobiles. Le modèle TF-IDF est entraîné sur le jeu
 SMS Spam Collection, puis exposé par une API FastAPI.
 
+## Structure du dépôt
+
+```text
+SpamGuard/
+├── ml/
+│   ├── data/SMSSpamCollection
+│   ├── modele/                 # Généré par train.py
+│   └── train.py
+├── api/
+│   └── main.py
+├── android/                    # Projet Android Studio
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
 ## Environnement requis
 
 Le projet utilise **exclusivement Python 3.13**.
@@ -45,8 +61,8 @@ Résultats enregistrés dans le dépôt après entraînement :
 
 | Classifieur | Exactitude | Précision spam | Rappel spam | F1 spam |
 |---|---:|---:|---:|---:|
-| Naive Bayes | À compléter après entraînement | | | |
-| Régression logistique | À compléter après entraînement | | | |
+| Naive Bayes | 98,74 % | 99,27 % | 91,28 % | 95,10 % |
+| Régression logistique | 98,30 % | 93,92 % | 93,29 % | 93,60 % |
 
 ### Questions de cours
 
