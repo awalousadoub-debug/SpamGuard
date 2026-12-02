@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SpamGuard</string>
+    <string name="home_title">SpamGuard</string>
+    <string name="home_message">Les analyses enregistrées apparaîtront dans votre historique.</string>
+</resources>
