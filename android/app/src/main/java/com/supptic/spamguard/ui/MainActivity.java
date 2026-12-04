@@ -64,6 +64,10 @@ public final class MainActivity extends AppCompatActivity {
                 openHistory();
                 return true;
             }
+            if (item.getItemId() == R.id.action_model) {
+                startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            }
             return false;
         });
         findViewById(R.id.openHistoryButton).setOnClickListener(view -> openHistory());
