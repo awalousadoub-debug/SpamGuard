@@ -2,14 +2,12 @@ package com.supptic.spamguard.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.data.HistoriqueAnalyse;
@@ -20,29 +18,32 @@ import java.util.Collections;
 import java.util.List;
 
 public final class HistoriqueActivity extends AppCompatActivity {
-    private HistoriqueAdapter adapter;
-    private RecyclerView historyList;
-    private TextView emptyHistory;
-    private MaterialButton clearHistoryButton;
+    private AnalyseAdapter adapter;
+    private RecyclerView recyclerHistorique;
+    private View layoutVide;
+    private MaterialToolbar toolbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historique);
 
-        MaterialToolbar toolbar = findViewById(R.id.historyToolbar);
+        toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(view -> finish());
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_vider) {
+                confirmerEffacement();
+                return true;
+            }
+            return false;
+        });
 
-        historyList = findViewById(R.id.historyList);
-        emptyHistory = findViewById(R.id.emptyHistory);
-        clearHistoryButton = findViewById(R.id.clearHistoryButton);
-        historyList.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new HistoriqueAdapter(this, Collections.emptyList());
-        historyList.setAdapter(adapter);
-        clearHistoryButton.setOnClickListener(view -> confirmerEffacement());
-
-        actualiserHistorique();
+        recyclerHistorique = findViewById(R.id.recyclerHistorique);
+        layoutVide = findViewById(R.id.layoutVide);
+        recyclerHistorique.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new AnalyseAdapter();
+        recyclerHistorique.setAdapter(adapter);
     }
 
     @Override
@@ -54,13 +55,11 @@ public final class HistoriqueActivity extends AppCompatActivity {
     private void actualiserHistorique() {
         List<HistoriqueAnalyse> analyses = new ArrayList<>(HistoriqueStore.charger(this));
         Collections.reverse(analyses);
-        adapter = new HistoriqueAdapter(this, analyses);
-        historyList.setAdapter(adapter);
-
         boolean vide = analyses.isEmpty();
-        emptyHistory.setVisibility(vide ? View.VISIBLE : View.GONE);
-        historyList.setVisibility(vide ? View.GONE : View.VISIBLE);
-        clearHistoryButton.setEnabled(!vide);
+        adapter.submitList(analyses);
+        layoutVide.setVisibility(vide ? View.VISIBLE : View.GONE);
+        recyclerHistorique.setVisibility(vide ? View.GONE : View.VISIBLE);
+        toolbar.getMenu().findItem(R.id.action_vider).setVisible(!vide);
     }
 
     private void confirmerEffacement() {

@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +16,7 @@ import androidx.core.widget.ImageViewCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -36,7 +36,7 @@ public final class MainActivity extends AppCompatActivity {
     private SpamViewModel viewModel;
     private TextInputEditText messageInput;
     private MaterialButton analyzeButton;
-    private ProgressBar analysisProgress;
+    private LinearProgressIndicator analysisProgress;
     private TextInputLayout messageLayout;
     private MaterialCardView cardResult;
     private String pendingAnalysisText = "";
@@ -58,10 +58,15 @@ public final class MainActivity extends AppCompatActivity {
         analysisProgress = findViewById(R.id.analysis_progress);
         cardResult = findViewById(R.id.cardResultat);
 
-        MaterialButton historyButton = findViewById(R.id.openHistoryButton);
-        historyButton.setOnClickListener(
-                view -> startActivity(new Intent(this, HistoriqueActivity.class))
-        );
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_historique) {
+                openHistory();
+                return true;
+            }
+            return false;
+        });
+        findViewById(R.id.openHistoryButton).setOnClickListener(view -> openHistory());
 
         findViewById(R.id.btnColler).setOnClickListener(view -> pasteFromClipboard());
         findViewById(R.id.chipArnaque).setOnClickListener(view ->
@@ -184,5 +189,9 @@ public final class MainActivity extends AppCompatActivity {
         if (imm != null && getCurrentFocus() != null) {
             imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
         }
+    }
+
+    private void openHistory() {
+        startActivity(new Intent(this, HistoriqueActivity.class));
     }
 }
