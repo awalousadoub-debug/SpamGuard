@@ -105,6 +105,29 @@ Après l'installation des dépendances de test et l'entraînement du modèle :
 python -m unittest discover -s tests -v
 ```
 
+## Android — lancement local
+
+Depuis la racine du dépôt, entraîner le modèle si nécessaire puis démarrer l'API :
+
+```powershell
+python ml/train.py
+python -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Ouvrir ensuite le dossier `android/` dans Android Studio et lancer `app` sur un
+émulateur. L'application utilise `http://10.0.2.2:8000/`, l'adresse de l'hôte
+Windows depuis l'émulateur Android. Pour compiler en ligne de commande depuis
+la racine :
+
+```powershell
+.\android\gradlew.bat -p android :app:assembleDebug
+```
+
+L'APK de débogage est généré dans
+`android/app/build/outputs/apk/debug/app-debug.apk`. Un téléphone physique
+nécessite une URL accessible depuis le téléphone et une configuration réseau
+adaptée.
+
 ## Limites
 
 Le corpus d'entraînement contient des SMS anglais. Les résultats peuvent donc
