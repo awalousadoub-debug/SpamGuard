@@ -9,7 +9,8 @@
         android:theme="@style/Theme.SpamGuard">
         <activity
             android:name=".ui.HistoriqueActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">

@@ -19,4 +19,9 @@
     <string name="spam_result">Arnaque probable</string>
     <string name="ham_result">Message normal</string>
     <string name="spam_probability">Probabilité de spam : %1$.1f%%</string>
+    <string name="menu_historique">Historique</string>
+    <string name="historique_vide_titre">Aucune analyse</string>
+    <string name="historique_vide_message">Les analyses enregistrées apparaîtront ici.</string>
+    <string name="vider">Effacer l’historique</string>
+    <string name="pourcentage_format">%1$d %%</string>
 </resources>

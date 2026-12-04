@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.supptic.spamguard.R;
@@ -43,10 +44,14 @@ public final class MainActivity extends AppCompatActivity {
         analysisProgress = findViewById(R.id.analysis_progress);
         analysisResult = findViewById(R.id.analysis_result);
 
-        MaterialButton historyButton = findViewById(R.id.openHistoryButton);
-        historyButton.setOnClickListener(
-                view -> startActivity(new Intent(this, HistoriqueActivity.class))
-        );
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_historique) {
+                startActivity(new Intent(this, HistoriqueActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         SpamViewModel viewModel = new ViewModelProvider(this).get(SpamViewModel.class);
         analyzeButton.setOnClickListener(view -> {
