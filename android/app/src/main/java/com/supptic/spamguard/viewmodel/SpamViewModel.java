@@ -6,25 +6,30 @@ import androidx.lifecycle.ViewModel;
 
 import com.supptic.spamguard.data.SpamRepository;
 import com.supptic.spamguard.model.AnalysisResponse;
-import com.supptic.spamguard.model.HealthResponse;
 import com.supptic.spamguard.model.ModelMetrics;
+import com.supptic.spamguard.model.EtatServeur;
 
 public final class SpamViewModel extends ViewModel {
     private final SpamRepository repository = new SpamRepository();
     private final MutableLiveData<UiState<AnalysisResponse>> analysisState = new MutableLiveData<>();
-    private final MutableLiveData<UiState<HealthResponse>> healthState = new MutableLiveData<>();
     private final MutableLiveData<UiState<ModelMetrics>> metricsState = new MutableLiveData<>();
+    private final MutableLiveData<UiState<EtatServeur>> serverState = new MutableLiveData<>();
+    private final MutableLiveData<Long> analysisDuration = new MutableLiveData<>();
 
     public LiveData<UiState<AnalysisResponse>> getAnalysisState() {
         return analysisState;
     }
 
-    public LiveData<UiState<HealthResponse>> getHealthState() {
-        return healthState;
-    }
-
     public LiveData<UiState<ModelMetrics>> getMetricsState() {
         return metricsState;
+    }
+
+    public LiveData<UiState<EtatServeur>> getServerState() {
+        return serverState;
+    }
+
+    public LiveData<Long> getAnalysisDuration() {
+        return analysisDuration;
     }
 
     public void analyze(String text) {
@@ -39,30 +44,33 @@ public final class SpamViewModel extends ViewModel {
         }
 
         analysisState.setValue(UiState.loading());
+        long startedAt = System.nanoTime();
         repository.analyze(trimmed, new SpamRepository.RepositoryCallback<AnalysisResponse>() {
             @Override
             public void onSuccess(AnalysisResponse data) {
                 analysisState.setValue(UiState.success(data));
+                analysisDuration.setValue((System.nanoTime() - startedAt) / 1_000_000L);
             }
 
             @Override
             public void onError(String message) {
                 analysisState.setValue(UiState.error(message));
+                analysisDuration.setValue((System.nanoTime() - startedAt) / 1_000_000L);
             }
         });
     }
 
-    public void loadHealth() {
-        healthState.setValue(UiState.loading());
-        repository.getHealth(new SpamRepository.RepositoryCallback<HealthResponse>() {
+    public void verifierServeur() {
+        serverState.setValue(UiState.loading());
+        repository.verifierServeur(new SpamRepository.RepositoryCallback<EtatServeur>() {
             @Override
-            public void onSuccess(HealthResponse data) {
-                healthState.setValue(UiState.success(data));
+            public void onSuccess(EtatServeur data) {
+                serverState.setValue(UiState.success(data));
             }
 
             @Override
             public void onError(String message) {
-                healthState.setValue(UiState.error(message));
+                serverState.setValue(UiState.error(message));
             }
         });
     }
