@@ -6,7 +6,7 @@ import okhttp3.OkHttpClient;
 import java.util.concurrent.TimeUnit;
 
 public final class RetrofitClient {
-    private static final String BASE_URL = "http://10.0.2.2:8000/";
+    private static final String BASE_URL = "https://spamguard.sikapal.org/";
 
     private static SpamApi api;
 

@@ -117,3 +117,21 @@ localement avec `HistoriqueStore`. Après une réponse de l'API, l'application
 peut ajouter une entrée avec
 `HistoriqueStore.ajouter(context, texte, reponse.spam, reponse.probabilite_spam)`.
 Les messages sont conservés dans les préférences privées de l'application.
+
+## Partie finale — API hébergée
+
+L'application appelle désormais `https://spamguard.sikapal.org/` avec Retrofit et Gson.
+Elle ne dépend plus d'un serveur lancé sur le PC ni de l'adresse locale `10.0.2.2`.
+L'écran affiche une pastille vérifiant `/api/sante` à chaque `onResume()` et au clic.
+Les erreurs réseau contiennent le type d'exception, son message et sont enregistrées dans Logcat.
+
+### Questions de compréhension
+
+1. Une seule ligne Java concernant l'URL de base a changé, car les contrats HTTP, les classes JSON, le ViewModel et les écrans restent identiques quand les modèles répondent au même format JSON.
+2. `10.0.2.2` représente l'hôte depuis un émulateur Android, mais pas depuis un vrai téléphone qui ne voit pas l'ordinateur comme cette adresse.
+3. `onFailure` signifie qu'aucune réponse HTTP complète n'a été reçue : réseau, DNS ou problème de transport. `onResponse` signifie que le serveur a répondu, notamment avec HTTP 404 ou 422.
+4. `network_security_config.xml` n'est plus nécessaire pour cette application car toutes les communications applicatives passent désormais par HTTPS.
+
+### Vérification réelle sur téléphone
+
+L'application a été installée et testée sur un Xiaomi Redmi 15C. La vérification HTTPS a affiché « Serveur en ligne », l'exemple d'arnaque a été classé spam avec une confiance affichée de 100 % et une durée de 599 ms. Après activation du mode avion, la pastille est devenue rouge et Logcat a rapporté une `UnknownHostException`. Les captures se trouvent dans `captures/`.

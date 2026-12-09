@@ -1,8 +1,11 @@
 package com.supptic.spamguard.data;
 
+import android.util.Log;
+import com.google.gson.JsonParser;
+
 import com.supptic.spamguard.model.AnalysisRequest;
 import com.supptic.spamguard.model.AnalysisResponse;
-import com.supptic.spamguard.model.HealthResponse;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ModelMetrics;
 import com.supptic.spamguard.network.RetrofitClient;
 
@@ -23,31 +26,35 @@ public final class SpamRepository {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError("Erreur API " + response.code());
+                    callback.onError("HTTP " + response.code() + " : " + messageErreur(response));
                 }
             }
 
             @Override
             public void onFailure(Call<AnalysisResponse> call, Throwable throwable) {
-                callback.onError("Impossible de joindre le serveur");
+                String message = throwable.getClass().getSimpleName() + " : " + throwable.getMessage();
+                Log.e("SpamGuard", "Erreur lors de l'analyse : " + message, throwable);
+                callback.onError(message);
             }
         });
     }
 
-    public void getHealth(RepositoryCallback<HealthResponse> callback) {
-        RetrofitClient.getApi().getHealth().enqueue(new Callback<HealthResponse>() {
+    public void verifierServeur(RepositoryCallback<EtatServeur> callback) {
+        RetrofitClient.getApi().getHealth().enqueue(new Callback<EtatServeur>() {
             @Override
-            public void onResponse(Call<HealthResponse> call, Response<HealthResponse> response) {
+            public void onResponse(Call<EtatServeur> call, Response<EtatServeur> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError("Erreur API " + response.code());
+                    callback.onError("HTTP " + response.code());
                 }
             }
 
             @Override
-            public void onFailure(Call<HealthResponse> call, Throwable throwable) {
-                callback.onError("Impossible de joindre le serveur");
+            public void onFailure(Call<EtatServeur> call, Throwable throwable) {
+                String message = throwable.getClass().getSimpleName() + " : " + throwable.getMessage();
+                Log.e("SpamGuard", "Impossible de joindre /api/sante : " + message, throwable);
+                callback.onError(message);
             }
         });
     }
@@ -59,14 +66,25 @@ public final class SpamRepository {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError("Erreur API " + response.code());
+                    callback.onError("HTTP " + response.code() + " : " + messageErreur(response));
                 }
             }
 
             @Override
             public void onFailure(Call<ModelMetrics> call, Throwable throwable) {
-                callback.onError("Impossible de joindre le serveur");
+                String message = throwable.getClass().getSimpleName() + " : " + throwable.getMessage();
+                Log.e("SpamGuard", "Impossible de joindre /api/modele : " + message, throwable);
+                callback.onError(message);
             }
         });
+    }
+
+    private String messageErreur(Response<?> response) {
+        try {
+            String corps = response.errorBody() != null ? response.errorBody().string() : "";
+            return JsonParser.parseString(corps).getAsJsonObject().get("message").getAsString();
+        } catch (Exception exception) {
+            return "Réponse HTTP " + response.code();
+        }
     }
 }

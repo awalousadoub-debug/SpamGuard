@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -39,6 +40,7 @@ public final class MainActivity extends AppCompatActivity {
     private LinearProgressIndicator analysisProgress;
     private TextInputLayout messageLayout;
     private MaterialCardView cardResult;
+    private Chip serverChip;
     private String pendingAnalysisText = "";
     private boolean analysisRecorded;
 
@@ -57,6 +59,8 @@ public final class MainActivity extends AppCompatActivity {
         analyzeButton = findViewById(R.id.analyze_button);
         analysisProgress = findViewById(R.id.analysis_progress);
         cardResult = findViewById(R.id.cardResultat);
+        serverChip = findViewById(R.id.chipServeur);
+        serverChip.setOnClickListener(view -> viewModel.verifierServeur());
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -79,6 +83,29 @@ public final class MainActivity extends AppCompatActivity {
                 messageInput.setText(R.string.texte_exemple_normal));
 
         viewModel = new ViewModelProvider(this).get(SpamViewModel.class);
+        viewModel.getServerState().observe(this, state -> {
+            if (state.getStatus() == UiState.Status.LOADING) {
+                serverChip.setText(R.string.serveur_verification);
+                serverChip.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.on_primary_20)));
+            } else if (state.getStatus() == UiState.Status.SUCCESS
+                    && "ok".equals(state.getData().getStatut())) {
+                serverChip.setText(R.string.serveur_en_ligne);
+                serverChip.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.safe)));
+            } else {
+                serverChip.setText(R.string.serveur_hors_ligne);
+                serverChip.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.danger)));
+            }
+        });
+        viewModel.getAnalysisDuration().observe(this, duration -> {
+            TextView responseTime = findViewById(R.id.tvTempsReponse);
+            responseTime.setVisibility(duration == null ? View.GONE : View.VISIBLE);
+            if (duration != null) {
+                responseTime.setText(getString(R.string.temps_reponse, duration));
+            }
+        });
         analyzeButton.setOnClickListener(view -> {
             String text = messageInput.getText() == null
                     ? ""
@@ -94,6 +121,14 @@ public final class MainActivity extends AppCompatActivity {
             viewModel.analyze(text);
         });
         viewModel.getAnalysisState().observe(this, this::renderAnalysisState);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.verifierServeur();
+        }
     }
 
     @Override
