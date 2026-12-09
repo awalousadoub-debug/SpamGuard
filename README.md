@@ -97,6 +97,30 @@ Une entrée absente, vide ou dépassant 1 000 caractères retourne HTTP 422 avec
 un message explicite. La réponse d'analyse contient `spam`, `label` et
 `probabilite_spam`.
 
+## Partie finale — Questions de compréhension
+
+1. Seule l'URL de base Retrofit change pour passer au serveur hébergé. Les
+   méthodes Retrofit gardent les mêmes chemins (`api/analyser`, `api/sante`,
+   `api/modele`) et le serveur conserve le même contrat JSON; les modèles
+   Java, le ViewModel et l'interface restent donc compatibles.
+2. `10.0.2.2` est une adresse spéciale de l'émulateur Android Studio qui
+   désigne l'ordinateur hôte. Sur un téléphone réel, elle ne désigne pas le
+   PC; il faudrait utiliser l'IP du PC et un accès réseau approprié. Avec
+   l'API hébergée en HTTPS, le téléphone se connecte directement au domaine
+   public.
+3. `onFailure` signifie qu'aucune réponse HTTP exploitable n'a été reçue
+   (par exemple erreur DNS, réseau ou TLS). `onResponse` signifie que le
+   serveur a répondu : cela inclut les codes HTTP d'erreur comme 404 ou 422,
+   qui doivent être traités à partir du code de réponse.
+4. Le serveur hébergé utilise HTTPS; le trafic HTTP en clair n'est donc pas
+   nécessaire. La permission Android `INTERNET` reste présente dans le
+   manifeste, mais la configuration spéciale de sécurité réseau pour le HTTP
+   local a été supprimée.
+
+Le tableau des routes et les résultats des erreurs réseau sont consignés dans
+[REPONSES.md](REPONSES.md). Les erreurs variables (mode avion et DNS) doivent
+être confirmées sur le téléphone utilisé pour les captures.
+
 ## Tests
 
 Après l'installation des dépendances de test et l'entraînement du modèle :
@@ -105,28 +129,29 @@ Après l'installation des dépendances de test et l'entraînement du modèle :
 python -m unittest discover -s tests -v
 ```
 
-## Android — lancement local
+## Android — API hébergée
 
-Depuis la racine du dépôt, entraîner le modèle si nécessaire puis démarrer l'API :
+L'application Android utilise par défaut l'API HTTPS hébergée :
+<https://spamguard.sikapal.org>. Elle fonctionne sur un téléphone en Wi-Fi
+ou en 4G, sans serveur sur le PC ni redirection ADB. L'écran vérifie l'état
+de l'API et affiche une pastille verte ou rouge. Touchez cette pastille pour
+relancer le contrôle.
+
+Le menu ⚙️ permet de configurer l'URL; le préréglage **Serveur hébergé**
+réinitialise l'adresse correcte. Après une mise à jour d'une ancienne
+installation ayant mémorisé une URL locale, désinstallez l'ancienne version
+ou sélectionnez ce préréglage. L'application utilise HTTPS : l'accès HTTP en
+clair aux serveurs locaux n'est volontairement pas activé.
+
+## Android — Installation sur un téléphone physique
+
+Pour installer directement l'APK via la ligne de commande :
 
 ```powershell
-python ml/train.py
-python -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
+.\android\gradlew.bat -p android :app:installDebug
 ```
 
-Ouvrir ensuite le dossier `android/` dans Android Studio et lancer `app` sur un
-émulateur. L'application utilise `http://10.0.2.2:8000/`, l'adresse de l'hôte
-Windows depuis l'émulateur Android. Pour compiler en ligne de commande depuis
-la racine :
-
-```powershell
-.\android\gradlew.bat -p android :app:assembleDebug
-```
-
-L'APK de débogage est généré dans
-`android/app/build/outputs/apk/debug/app-debug.apk`. Un téléphone physique
-nécessite une URL accessible depuis le téléphone et une configuration réseau
-adaptée.
+L'APK de débogage est généré dans `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Limites
 

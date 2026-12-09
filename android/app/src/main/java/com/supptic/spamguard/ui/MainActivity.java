@@ -19,13 +19,17 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.data.HistoriqueStore;
 import com.supptic.spamguard.model.AnalysisResponse;
+import com.supptic.spamguard.model.HealthResponse;
+import com.supptic.spamguard.network.RetrofitClient;
 import com.supptic.spamguard.viewmodel.SpamViewModel;
 import com.supptic.spamguard.viewmodel.UiState;
 
@@ -39,6 +43,7 @@ public final class MainActivity extends AppCompatActivity {
     private LinearProgressIndicator analysisProgress;
     private TextInputLayout messageLayout;
     private MaterialCardView cardResult;
+    private Chip serverStatusChip;
     private String pendingAnalysisText = "";
     private boolean analysisRecorded;
 
@@ -57,11 +62,16 @@ public final class MainActivity extends AppCompatActivity {
         analyzeButton = findViewById(R.id.analyze_button);
         analysisProgress = findViewById(R.id.analysis_progress);
         cardResult = findViewById(R.id.cardResultat);
+        serverStatusChip = findViewById(R.id.chipServeur);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_historique) {
+            int itemId = item.getItemId();
+            if (itemId == R.id.action_historique) {
                 openHistory();
+                return true;
+            } else if (itemId == R.id.action_server_config) {
+                showServerConfigDialog();
                 return true;
             }
             return false;
@@ -75,6 +85,7 @@ public final class MainActivity extends AppCompatActivity {
                 messageInput.setText(R.string.texte_exemple_normal));
 
         viewModel = new ViewModelProvider(this).get(SpamViewModel.class);
+        serverStatusChip.setOnClickListener(view -> viewModel.loadHealth());
         analyzeButton.setOnClickListener(view -> {
             String text = messageInput.getText() == null
                     ? ""
@@ -90,6 +101,15 @@ public final class MainActivity extends AppCompatActivity {
             viewModel.analyze(text);
         });
         viewModel.getAnalysisState().observe(this, this::renderAnalysisState);
+        viewModel.getHealthState().observe(this, this::renderServerStatus);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.loadHealth();
+        }
     }
 
     @Override
@@ -123,6 +143,22 @@ public final class MainActivity extends AppCompatActivity {
             }
             showResult(response);
         }
+    }
+
+    private void renderServerStatus(UiState<HealthResponse> state) {
+        if (state.getStatus() == UiState.Status.LOADING) {
+            serverStatusChip.setText(R.string.server_checking);
+            serverStatusChip.setChipBackgroundColor(ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.on_primary_20)));
+            return;
+        }
+
+        boolean online = state.getStatus() == UiState.Status.SUCCESS
+                && state.getData() != null
+                && "ok".equals(state.getData().getStatut());
+        serverStatusChip.setText(online ? R.string.server_online : R.string.server_offline);
+        serverStatusChip.setChipBackgroundColor(ColorStateList.valueOf(
+                ContextCompat.getColor(this, online ? R.color.safe : R.color.danger)));
     }
 
     private void viewModelAnalyze() {
@@ -169,6 +205,40 @@ public final class MainActivity extends AppCompatActivity {
         cardResult.animate().alpha(1f).translationY(0f).setDuration(350).start();
         NestedScrollView scroll = findViewById(R.id.scroll);
         scroll.post(() -> scroll.smoothScrollTo(0, cardResult.getTop()));
+    }
+
+    private void showServerConfigDialog() {
+        String currentUrl = RetrofitClient.getBaseUrl(this);
+        final TextInputEditText input = new TextInputEditText(this);
+        input.setText(currentUrl);
+        input.setHint(R.string.dialog_server_hint);
+
+        TextInputLayout inputLayout = new TextInputLayout(this);
+        inputLayout.setPadding(48, 16, 48, 0);
+        inputLayout.addView(input);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_server_title)
+                .setView(inputLayout)
+                .setNeutralButton(R.string.dialog_server_preset_hosted, (dialog, which) -> {
+                    String url = RetrofitClient.DEFAULT_BASE_URL;
+                    RetrofitClient.setBaseUrl(this, url);
+                    viewModel.loadHealth();
+                    Snackbar.make(findViewById(R.id.racine),
+                            getString(R.string.dialog_server_updated, url),
+                            Snackbar.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    String newUrl = input.getText() != null ? input.getText().toString() : "";
+                    String formatted = RetrofitClient.formatUrl(newUrl);
+                    RetrofitClient.setBaseUrl(this, formatted);
+                    viewModel.loadHealth();
+                    Snackbar.make(findViewById(R.id.racine),
+                            getString(R.string.dialog_server_updated, formatted),
+                            Snackbar.LENGTH_SHORT).show();
+                })
+                .show();
     }
 
     private void pasteFromClipboard() {

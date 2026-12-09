@@ -1,19 +1,27 @@
 package com.supptic.spamguard.viewmodel;
 
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import com.supptic.spamguard.data.SpamRepository;
 import com.supptic.spamguard.model.AnalysisResponse;
 import com.supptic.spamguard.model.HealthResponse;
 import com.supptic.spamguard.model.ModelMetrics;
 
-public final class SpamViewModel extends ViewModel {
-    private final SpamRepository repository = new SpamRepository();
+public final class SpamViewModel extends AndroidViewModel {
+    private final SpamRepository repository;
     private final MutableLiveData<UiState<AnalysisResponse>> analysisState = new MutableLiveData<>();
     private final MutableLiveData<UiState<HealthResponse>> healthState = new MutableLiveData<>();
     private final MutableLiveData<UiState<ModelMetrics>> metricsState = new MutableLiveData<>();
+
+    public SpamViewModel(@NonNull Application application) {
+        super(application);
+        this.repository = new SpamRepository(application.getApplicationContext());
+    }
 
     public LiveData<UiState<AnalysisResponse>> getAnalysisState() {
         return analysisState;
